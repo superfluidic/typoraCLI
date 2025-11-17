@@ -1,0 +1,42 @@
+#!/bin/bash
+# typora - Command-line launcher for Typora
+# Usage: typora <file1> [file2 ...]
+
+set -e
+
+TYPORA_APP="/Applications/Typora.app"
+
+# Check if Typora is installed
+if [ ! -d "$TYPORA_APP" ]; then
+    echo "Error: Typora not found at $TYPORA_APP"
+    echo "Please install Typora from https://typora.io"
+    exit 1
+fi
+
+# Show usage if no arguments
+if [ $# -eq 0 ]; then
+    echo "Usage: typora <file1> [file2 ...] [directory ...]"
+    echo ""
+    echo "Opens files and directories in Typora."
+    echo "Creates files if they don't exist."
+    exit 0
+fi
+
+# Process each argument
+for arg in "$@"; do
+    # If it's a directory, open it directly
+    if [ -d "$arg" ]; then
+        open -a "$TYPORA_APP" "$arg"
+    # If it's an existing file, open it
+    elif [ -f "$arg" ]; then
+        open -a "$TYPORA_APP" "$arg"
+    # If it doesn't exist, create it then open it
+    else
+        # Create parent directories if needed
+        mkdir -p "$(dirname "$arg")"
+        # Create empty file
+        touch "$arg"
+        echo "Created: $arg"
+        open -a "$TYPORA_APP" "$arg"
+    fi
+done
